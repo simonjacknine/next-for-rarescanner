@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: NEXT! for RareScanner
+## Category: Quests
+## Notes: Target marked rares from the map.
+## Notes-deDE: Wähle mit RareScanner seltene Gegner über den violetten Kompass aus.
+## Author: jackNine
+## Version: @project-version@
+## X-AddonGazette: 1
+## Dependencies: QuestTargets, NextConnect
+## OptionalDeps: RareScanner
+
+#@non-debug@
+# GazetteProvider.lua
+#@end-non-debug@
+Adapter.lua
+Plugin.lua

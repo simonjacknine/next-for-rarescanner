@@ -1,0 +1,35 @@
+{
+  "id": "rarescanner",
+  "displayName": "NEXT! for RareScanner",
+  "repository": "simonjacknine/next-for-rarescanner",
+  "repositoryId": 1508706989,
+  "curseforgeProjectId": null,
+  "uploadStatus": "blocked",
+  "version": "1.0.0",
+  "channel": "alpha",
+  "versionScheme": "SemVer",
+  "tagPrefix": "v",
+  "artifactPrefix": "NextRareScanner",
+  "directory": "NextRareScanner",
+  "toc": "NextRareScanner.toc",
+  "runtime": ["Adapter.lua", "Plugin.lua"],
+  "generated": ["GazetteProvider.lua"],
+  "licenses": ["LICENSE"],
+  "assets": [],
+  "requiredProductIds": ["core", "connect"],
+  "requiredDependencies": {
+    "core": {"directory": "QuestTargets", "curseforgeProjectId": 1709717, "slug": "next"},
+    "connect": {"directory": "NextConnect", "curseforgeProjectId": null, "slug": null}
+  },
+  "host": "RareScanner",
+  "apiExports": {},
+  "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+  "requiredCapabilities": ["targetSource"],
+  "optionalDependencies": ["addon-gazette"],
+  "flavors": {
+    "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}
+  },
+  "changelog": "CHANGELOG.md",
+  "locales": ["deDE", "enUS", "esES", "esMX", "frFR", "itIT", "jaJP", "koKR", "ptBR", "ruRU", "trTR", "zhCN", "zhTW"],
+  "tests": ["runtime", "compatibility", "localization", "release"]
+}
