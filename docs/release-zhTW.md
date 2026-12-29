@@ -4,5 +4,5 @@
 
 ### Important
 
-- 若要在 WoW Forever 中試用此插件，請一併安裝 **NEXT! 2.0** 和 **NEXT! Connect**。
+- 請一併安裝 **NEXT! 2.0**、**NEXT! Connect** 和此插件。 (WoW Forever, Classic Era, TBC Anniversary, Mists Classic, Retail)
 - 使用紫色羅盤選取 **RareScanner** 中的稀有敵人。

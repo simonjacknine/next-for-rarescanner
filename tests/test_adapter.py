@@ -110,6 +110,7 @@ def test_late_host_strict_availability_revision_and_empty(run):
     run("""
         assert(next(hooks)==nil)
         version=120001; assert(A.IsAvailable(ctx)==false)
+        version=11509; assert(A.IsAvailable(ctx)==true)
         version=16001
         local ace=libs["AceAddon-3.0"]
         libs["AceAddon-3.0"]=nil; assert(A.IsAvailable(ctx)==false)
@@ -477,3 +478,31 @@ def test_no_global_database_enumeration_or_heavy_event_observers(run):
     source = (Path(__file__).parents[1] / "Adapter.lua").read_text()
     for forbidden in ("RegisterEvent(", "NewTicker(", "CreateFrame(", "SetAttribute(", "SetPoint(\"CENTER\""):
         assert forbidden not in source
+
+
+@pytest.mark.parametrize("interface", [11509, 20506, 50504])
+def test_world_map_menu_never_attributes_a_different_zone_to_the_player(run, interface):
+    run("""
+        version=...
+        zone=true
+        RSOverlayMixin.SetInside=nil
+        local viewed,calls=8,0
+        RSWorldMapButtonMixin.SetupMenu=function(self)
+            -- Era, TBC and Mists read WorldMapFrame instead of the owner.
+            self.mapID=viewed
+            DropdownButtonMixin.SetupMenu(self,function(_,root)
+                calls=calls+1
+                local submenu=root:CreateButton("NPCs"):CreateButton("Filter NPCs")
+                submenu:CreateCheckbox(viewed==map and "Local (3)" or "Other (4)")
+                root:CreateButton("Containers")
+            end)
+        end
+        start()
+        for i=1,100 do assert(#rows()==0) end
+        assert(calls==0)
+        viewed=secret; now=4; assert(#rows()==0)
+        viewed=nil; now=8; assert(#rows()==0 and calls==0)
+        viewed=map; now=12; assert(rows()[1].targetName=="Local" and calls==1)
+        viewed=8; now=13; assert(rows()[1].targetName=="Local" and calls==1)
+        map=9; now=14; assert(#rows()==0 and calls==1)
+    """, interface)

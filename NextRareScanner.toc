@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 11509, 20506, 50504, 120107
 ## Title: NEXT! for RareScanner
 ## Category: Quests
 ## Notes: Target marked rares from the map.

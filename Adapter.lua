@@ -64,9 +64,11 @@ local function database()
     if ok then return object(field(addon, "db")) end
 end
 
+local supported = {[16001]=true, [11509]=true, [20506]=true, [50504]=true, [120107]=true}
+
 local function available()
     local interface = select(4, GetBuildInfo())
-    return readable(interface) and interface == 16001 and type(hooksecurefunc) == "function"
+    return readable(interface) and supported[interface] and type(hooksecurefunc) == "function"
         and type(field(RSOverlayMixin, "OnAcquired")) == "function" and database() ~= nil
 end
 
@@ -296,9 +298,15 @@ end
 -- Collect descriptions on a hidden, inert dropdown. Nothing selects a menu
 -- item, runs a predicate or responder, or initializes the real map button.
 local function readMenu(m, rows, translations)
-    local map = {GetMapID=function() return m end}
+    local usedParent
+    local map = {GetMapID=function() usedParent = true; return m end}
     local owner = {GetParent=function() return map end, IsShown=function() return false end}
     RSWorldMapButtonMixin.SetupMenu(owner)
+    -- Era/TBC/Mists capture WorldMapFrame:GetMapID() on the owner. Never
+    -- enumerate a different zone or change the player's map to force a match.
+    -- Other hosts can read our requested map directly from the parent.
+    local captured = owner.mapID
+    if not readable(captured) or (captured ~= m and (captured ~= nil or not usedParent)) then return end
     local function label(k)
         -- AceLocale can write missing keys through __index.
         local v = translations and rawget(translations, "MAP_MENU_" .. k)

@@ -4,5 +4,5 @@
 
 ### Important
 
-- Per provare questo plugin in WoW Forever, installalo insieme a **NEXT! 2.0** e **NEXT! Connect**.
+- Installa **NEXT! 2.0** e **NEXT! Connect** insieme a questo plugin. (WoW Forever, Classic Era, TBC Anniversary, Mists Classic, Retail)
 - Usa la bussola viola per selezionare i nemici rari di **RareScanner**.

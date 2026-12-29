@@ -4,5 +4,5 @@
 
 ### Important
 
-- For the WoW Forever preview, install **NEXT! 2.0** and **NEXT! Connect** alongside this plugin.
+- Install **NEXT! 2.0** and **NEXT! Connect** alongside this plugin. (WoW Forever, Classic Era, TBC Anniversary, Mists Classic, Retail)
 - Use the purple compass to target rares from **RareScanner**.

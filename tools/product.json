@@ -27,7 +27,11 @@
   "requiredCapabilities": ["targetSource"],
   "optionalDependencies": ["addon-gazette"],
   "flavors": {
-    "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}
+    "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+    "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+    "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+    "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+    "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
   },
   "changelog": "CHANGELOG.md",
   "locales": ["deDE", "enUS", "esES", "esMX", "frFR", "itIT", "jaJP", "koKR", "ptBR", "ruRU", "trTR", "zhCN", "zhTW"],

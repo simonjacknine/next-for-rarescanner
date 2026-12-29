@@ -1,4 +1,4 @@
-"""Verify the NextRareScanner Forever release and seal the one BigWigs ZIP."""
+"""Verify the NextRareScanner release and seal the one BigWigs ZIP."""
 import hashlib
 import io
 import json
@@ -34,8 +34,12 @@ def product():
     require(p["generated"] == [PROVIDER] and p["licenses"] == ["LICENSE"] and p["assets"] == []
             and p["runtime"] == ["Adapter.lua", "Plugin.lua"], "Runtime allowlist")
     require(p["flavors"] == {
-        "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}
-    }, "Expected Forever only")
+        "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+        "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+        "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+        "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+        "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }, "Unexpected client builds")
     check_dependencies(p)
     return p
 
@@ -106,8 +110,9 @@ def check_toc(p, text, tag):
             and fields.get("optionaldeps") == [p["host"]]
             and not fields.keys() & {"requireddeps", "deps", "requireddependencies", "optionaldependencies"},
             "Unexpected TOC dependency")
-    require(fields.get("interface") == ["16001"]
-            and not any(k.startswith("interface-") for k in fields), "Expected Forever only")
+    interfaces = ", ".join(str(client["interface"]) for client in p["flavors"].values())
+    require(fields.get("interface") == [interfaces]
+            and not any(k.startswith("interface-") for k in fields), "Unexpected client interfaces")
     require(fields.get("title") == [p["displayName"]] and fields.get("x-addongazette") == ["1"],
             "Unexpected TOC metadata")
     require(files == [PROVIDER, *p["runtime"]], "Unexpected TOC load order or provider")
@@ -139,6 +144,9 @@ def check_source(p):
     block = "#@non-debug@\n# GazetteProvider.lua\n#@end-non-debug@"
     require(toc.count(block) == 1, "Missing generated provider block")
     check_toc(p, toc.replace(block, PROVIDER), "@project-version@")
+    descriptors = re.findall(r"\binterfaces\s*=\s*\{([^}]*)\}", Path("Plugin.lua").read_text())
+    require(descriptors == [", ".join(str(c["interface"]) for c in p["flavors"].values())],
+            "Plugin interfaces differ from the product manifest")
 
 
 def check_zip(p, data, tag):
@@ -169,7 +177,7 @@ def digest(data):
 
 def validate(p, tag, digests, relation, data):
     check_tag(p, tag)
-    require(digests == {f".release/{ADDON}-{tag}-forever.zip": digest(data)}, "Gazette digest mismatch")
+    require(digests == {f".release/{ADDON}-{tag}.zip": digest(data)}, "Gazette digest mismatch")
     require(relation == {"slug": "addon-gazette", "type": "optionalDependency"},
             "Expected Gazette optional relation")
 
@@ -183,7 +191,7 @@ def bundle(p, data, notes):
 
 def stage(p, tag, digests, relation):
     archives = list(Path(".release").glob("*.zip"))
-    require(len(archives) == 1 and str(archives[0]) in digests, "Expected one Forever ZIP")
+    require(len(archives) == 1 and str(archives[0]) in digests, "Expected one multi-client ZIP")
     data = archives[0].read_bytes()
     validate(p, tag, digests, relation, data)
     check_zip(p, data, tag)

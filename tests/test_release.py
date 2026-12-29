@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = "v1.0.0"
-ARCHIVE = ".release/NextRareScanner-v1.0.0-forever.zip"
+ARCHIVE = ".release/NextRareScanner-v1.0.0.zip"
 NAME = "NextRareScanner-1.0.0.zip"
 RELATION = {"slug": "addon-gazette", "type": "optionalDependency"}
 SHA = "a" * 40
@@ -27,7 +27,11 @@ def test_product_identity_and_dependency_direction():
     assert product["host"] == "RareScanner"
     assert product["optionalDependencies"] == ["addon-gazette"]
     assert product["flavors"] == {
-        "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}
+        "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+        "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+        "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+        "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+        "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517},
     }
     deps = product["requiredDependencies"]
     assert deps["core"] == {"directory": "QuestTargets", "curseforgeProjectId": 1709717, "slug": "next"}
@@ -288,12 +292,20 @@ def test_publisher_rejects_a_dropped_required_relation(authorized):
         publish.authorize(p, TAG, env, event)
 
 
-VERSIONS = [{"name": "1.60.1", "gameVersionTypeID": 88568, "id": 1}]
+VERSIONS = [
+    {"name": "1.60.1", "gameVersionTypeID": 88568, "id": 1},
+    {"name": "1.15.9", "gameVersionTypeID": 67408, "id": 2},
+    {"name": "2.5.6", "gameVersionTypeID": 73246, "id": 3},
+    {"name": "5.5.4", "gameVersionTypeID": 79434, "id": 4},
+    {"name": "12.1.7", "gameVersionTypeID": 517, "id": 5},
+]
 
 
-@pytest.mark.parametrize("rows", [[], VERSIONS * 2, [dict(VERSIONS[0], id=0)],
-                                  [dict(VERSIONS[0], gameVersionTypeID=1)],
-                                  [dict(VERSIONS[0], name="1.60.0")]])
+@pytest.mark.parametrize("rows", [[], VERSIONS * 2, VERSIONS[:-1],
+                                  [dict(VERSIONS[0], id=0), *VERSIONS[1:]],
+                                  [dict(VERSIONS[0], id=2), *VERSIONS[1:]],
+                                  [dict(VERSIONS[0], gameVersionTypeID=1), *VERSIONS[1:]],
+                                  [dict(VERSIONS[0], name="1.60.0"), *VERSIONS[1:]]])
 def test_no_guessing_game_versions(product, rows):
     from tools import publish
     with pytest.raises(ValueError):
@@ -366,7 +378,7 @@ def test_one_exact_upload_and_permanent_reservation(authorized, package, monkeyp
         {"slug": "fixture-only", "type": "requiredDependency"},
         RELATION,
     ]}
-    assert metadata["gameVersions"] == [1]
+    assert metadata["gameVersions"] == [row["id"] for row in VERSIONS]
     assert metadata["releaseType"] == "release"
     assert metadata["changelog"] == Path("RELEASE.md").read_text()
     receipt = json.loads(uploaded["curseforge.json"])
@@ -419,6 +431,7 @@ def test_confirmed_connect_must_be_in_pkgmeta(authorized, tmp_path, monkeypatch)
     p, _, _ = authorized
     monkeypatch.chdir(tmp_path)
     Path(p["toc"]).write_bytes((ROOT / p["toc"]).read_bytes())
+    Path("Plugin.lua").write_bytes((ROOT / "Plugin.lua").read_bytes())
     recipe = (ROOT / ".pkgmeta").read_text()
     before, _, after = recipe.partition("required-dependencies:")
     optional = after[after.index("optional-dependencies:"):]
@@ -428,6 +441,9 @@ def test_confirmed_connect_must_be_in_pkgmeta(authorized, tmp_path, monkeypatch)
         release.check_source(p)
     Path(".pkgmeta").write_text(required + "  - fixture-only\n" + optional)
     release.check_source(p)
+    Path("Plugin.lua").write_text(Path("Plugin.lua").read_text().replace("16001", "16000"))
+    with pytest.raises(ValueError, match="Plugin interfaces"):
+        release.check_source(p)
 
 
 def test_dry_run_and_authorization_cannot_contact_remote_with_unmapped_connect(

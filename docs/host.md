@@ -1,6 +1,10 @@
 # RareScanner host contract
 
-This adapter targets WoW Forever 1.60.1.71619, interface 16001. Connect owns activation and delivers the private context. The adapter returns plain rare candidates and minimap geometry. Core owns targeting, input, visible feedback, saved settings and world-coordinate conversion.
+Connect owns activation and delivers the private context. The adapter returns plain rare candidates and minimap geometry. Core owns targeting, input, visible feedback, saved settings and world-coordinate conversion.
+
+**Client preview** · WoW Forever, Classic Era, TBC Anniversary, Mists Classic, Retail. The [manifest](../tools/product.json) pins the tested interface numbers. Verify the host in game before release.
+
+The older map menu reads the world map on [Era 1.15.9](https://www.curseforge.com/wow/addons/rarescanner/files/8493588), [TBC 2.5.6](https://www.curseforge.com/wow/addons/rarescanner/files/8399960) and [Mists 5.5.4.1](https://www.curseforge.com/wow/addons/rarescanner/files/8367251). In `RSWorldMapButtonMixin:SetupMenu` those builds set `self.mapID` from WorldMapFrame. A mismatched or unreadable map must skip enumeration and use the normal fallback and retry. Never move the map. [Retail 12.1.7.3](https://www.curseforge.com/wow/addons/rarescanner/files/10325564) and Forever use the owner’s parent map. Check both pin and area signatures.
 
 ## Source evidence and licensing
 
