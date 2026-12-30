@@ -46,7 +46,11 @@ Mark a rare on the world map, then click the purple compass. Try a nearby rare o
 
 ## Support
 
-Run `/nextconnect status` and include the status, client build and addon versions in your [issue](https://github.com/simonjacknine/next-for-rarescanner/issues/new). Describe the action that triggered the problem and what you expected to happen.
+Run `/nextconnect status RareScanner` in the current Connect build.
+In your public [issue](https://github.com/simonjacknine/next-for-rarescanner/issues/new), share **only the affected status line**, the client build, relevant versions and steps to reproduce the problem.
+On older versions, copy just that line from `/nextconnect status`. Hide chat, names and paths in screenshots. Keep full status lists, debug output, deletion codes and SavedVariables private.
+
+[Feedback privacy and deletion](https://feedback.jacknine.org/privacy)
 
 <details>
 <summary><strong>Rollback and development</strong></summary>
